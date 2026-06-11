@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор бонусу</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f1117;
+    color: #e8eaf0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+    padding-top: 24px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #2a2d3e;
+    background: #1a1d27;
+    color: #8b8fa8;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+
+  .tab-btn:hover { border-color: #f97316; color: #f97316; }
+  .tab-btn.active {
+    background: #f97316;
+    border-color: #f97316;
+    color: #fff;
+  }
+
+  .tab-panel { display: none; width: 100%; max-width: 440px; }
+  .tab-panel.active { display: block; }
+
+  /* CARD */
+  .card {
+    background: #1a1d27;
+    border: 1px solid #2a2d3e;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+  }
+
+  .header { margin-bottom: 28px; }
+
+  .header .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f97316;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f1f3f9;
+    line-height: 1.3;
+  }
+
+  .inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #8b8fa8;
+    margin-bottom: 7px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .field input {
+    width: 100%;
+    background: #0f1117;
+    border: 1.5px solid #2a2d3e;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #f1f3f9;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .field input:focus { border-color: #f97316; }
+  .field input::placeholder { color: #3a3d52; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f1117;
+    border: 1.5px solid #2a2d3e;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .toggle-label { font-size: 14px; color: #c4c7d8; }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #2a2d3e;
+    border-radius: 24px;
+    transition: background 0.2s;
+  }
+
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: #8b8fa8;
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .toggle input:checked + .slider { background: #f97316; }
+  .toggle input:checked + .slider::before {
+    transform: translateX(20px);
+    background: #fff;
+  }
+
+  .divider {
+    height: 1px;
+    background: #2a2d3e;
+    margin: 24px 0;
+  }
+
+  .result-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-row .name { font-size: 13px; color: #8b8fa8; }
+  .result-row .value { font-size: 14px; font-weight: 600; color: #c4c7d8; }
+  .result-row.highlight .name { color: #c4c7d8; font-weight: 500; }
+  .result-row.highlight .value { color: #f97316; }
+
+  .total-block {
+    background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-block .total-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .total-block .total-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* TARGET tab big number */
+  .big-result {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1a2f4e 100%);
+    border: 1.5px solid #2d5a8e;
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .big-result .big-num {
+    font-size: 52px;
+    font-weight: 700;
+    color: #60a5fa;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .big-result .big-label {
+    font-size: 13px;
+    color: #8b8fa8;
+    margin-top: 6px;
+  }
+
+  .info-grid {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .info-box {
+    flex: 1;
+    background: #0f1117;
+    border: 1.5px solid #2a2d3e;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .info-box .ib-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: #c4c7d8;
+  }
+
+  .info-box .ib-label {
+    font-size: 11px;
+    color: #6b7180;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .badge-tier { background: #1e3a5f; color: #60a5fa; }
+
+  .warn {
+    font-size: 12px;
+    color: #6b7180;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #6b7180;
+    margin-top: 14px;
+    text-align: center;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('bonus', this)">💰 Бонус за зміну</button>
+  <button class="tab-btn" onclick="switchTab('target', this)">🎯 Скільки зібрати</button>
+</div>
+
+<!-- TAB 1: BONUS -->
+<div class="tab-panel active" id="tab-bonus">
+  <div class="card">
+    <div class="header">
+      <div class="label">Сільпо · Даркстор</div>
+      <h1>Калькулятор бонусу за зміну</h1>
+    </div>
+
+    <div class="inputs">
+      <div class="field">
+        <label>Відпрацьовано годин</label>
+        <input type="number" id="hours" placeholder="напр. 6" min="0" max="24" step="0.5" value="6">
+      </div>
+      <div class="field">
+        <label>Результативність</label>
+        <input type="number" id="perf" placeholder="напр. 150" min="0" step="1" value="150">
+      </div>
+      <div class="field">
+        <label>Ставка, грн/год</label>
+        <input type="number" id="rate" placeholder="напр. 134" min="0" step="1" value="134">
+      </div>
+      <div class="field">
+        <label>Коефіцієнт оцінки (4,8)</label>
+        <div class="toggle-row">
+          <span class="toggle-label">Оцінка ≥ 4,8 виконана?</span>
+          <label class="toggle">
+            <input type="checkbox" id="rating" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-grid" id="results"></div>
+    <div class="total-block">
+      <span class="total-label">Разом за зміну</span>
+      <span class="total-value" id="total">—</span>
+    </div>
+    <div class="warn" id="warn"></div>
+  </div>
+</div>
+
+<!-- TAB 2: TARGET -->
+<div class="tab-panel" id="tab-target">
+  <div class="card">
+    <div class="header">
+      <div class="label">Сільпо · Даркстор</div>
+      <h1>Скільки артикулів зібрати на ТЗ?</h1>
+    </div>
+
+    <div class="inputs">
+      <div class="field">
+        <label>Відпрацьовано годин</label>
+        <input type="number" id="t-hours" placeholder="напр. 6" min="0" max="24" step="0.5" value="6">
+      </div>
+      <div class="field">
+        <label>Цільова результативність</label>
+        <input type="number" id="t-perf" placeholder="напр. 150" min="0" step="1" value="150">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="big-result">
+      <div class="big-num" id="t-articles">—</div>
+      <div class="big-label">артикулів потрібно зібрати</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="ib-val" id="t-total-units">—</div>
+        <div class="ib-label">загальних одиниць результативності</div>
+      </div>
+      <div class="info-box">
+        <div class="ib-val">3,7</div>
+        <div class="ib-label">коеф. на артикул<br>(збір 3,3 + пак 0,4)</div>
+      </div>
+    </div>
+
+    <div class="hint" id="t-hint"></div>
+  </div>
+</div>
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const GOAL = 99;
+  const START_RATE = 0.25;
+  const RATING_BONUS = 0.15;
+
+  const TIERS = [
+    { min: 99,  max: 120, rate: 0.6 },
+    { min: 120, max: 150, rate: 1.0 },
+    { min: 150, max: 200, rate: 1.4 },
+    { min: 200, max: Infinity, rate: 1.6 },
+  ];
+
+  function getTier(perf) {
+    return TIERS.find(t => perf >= t.min && perf < t.max) || null;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' грн';
+  }
+
+  function calcBonus() {
+    const hours = parseFloat(document.getElementById('hours').value) || 0;
+    const perf  = parseFloat(document.getElementById('perf').value) || 0;
+    const rate  = parseFloat(document.getElementById('rate').value) || 0;
+    const hasRating = document.getElementById('rating').checked;
+
+    const resultsEl = document.getElementById('results');
+    const totalEl   = document.getElementById('total');
+    const warnEl    = document.getElementById('warn');
+    warnEl.textContent = '';
+
+    const baseWage  = hours * rate;
+    const startBonus = perf >= GOAL ? hours * GOAL * START_RATE : 0;
+
+    let perfBonus = 0, tier = null;
+    if (perf > GOAL) {
+      tier = getTier(perf);
+      if (tier) perfBonus = hours * (perf - GOAL) * tier.rate;
+    }
+
+    const bonusPart  = startBonus + perfBonus;
+    const ratingBonus = hasRating ? bonusPart * RATING_BONUS : 0;
+    const total = baseWage + bonusPart + ratingBonus;
+
+    const rows = [
+      { name: 'Погодинна ставка', value: fmt(baseWage) },
+      { name: 'Стартовий бонус', value: fmt(startBonus) },
+      { name: `Бонус за результативність${tier ? ' <span class="badge badge-tier">тариф ' + tier.rate + ' грн</span>' : ''}`, value: fmt(perfBonus) },
+      { name: 'Коефіцієнт за оцінку +15%', value: hasRating ? fmt(ratingBonus) : '—', highlight: hasRating },
+    ];
+
+    resultsEl.innerHTML = rows.map(r =>
+      `<div class="result-row${r.highlight ? ' highlight' : ''}">
+        <span class="name">${r.name}</span>
+        <span class="value">${r.value}</span>
+      </div>`
+    ).join('');
+
+    totalEl.textContent = fmt(total);
+
+    if (perf < GOAL) {
+      warnEl.textContent = `⚠️ Результативність нижче цілі (${GOAL}) — бонусна частина не нараховується`;
+    }
+  }
+
+  const ARTICLE_COEF = 3.7;
+
+  function calcTarget() {
+    const hours = parseFloat(document.getElementById('t-hours').value) || 0;
+    const perf  = parseFloat(document.getElementById('t-perf').value) || 0;
+
+    const totalUnits = hours * perf;
+    const articles   = Math.ceil(totalUnits / ARTICLE_COEF);
+
+    document.getElementById('t-articles').textContent = articles > 0 ? articles : '—';
+    document.getElementById('t-total-units').textContent = totalUnits > 0 ? Math.round(totalUnits) : '—';
+
+    const perHour = hours > 0 ? Math.ceil(articles / hours) : 0;
+    document.getElementById('t-hint').textContent =
+      articles > 0
+        ? `≈ ${perHour} артикулів на годину, або ≈ ${Math.ceil(articles / (hours * 60))} артикулів на хвилину`
+        : '';
+  }
+
+  document.querySelectorAll('#tab-bonus input').forEach(el => el.addEventListener('input', calcBonus));
+  document.querySelectorAll('#tab-target input').forEach(el => el.addEventListener('input', calcTarget));
+
+  calcBonus();
+  calcTarget();
+</script>
+</body>
+</html>
